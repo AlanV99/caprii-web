@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Caprii - Gestión de Barra</title>
+    <!-- Tailwind CSS para el estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts e Iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-gray-900 text-gray-100 p-8 font-['DM_Sans'] min-h-screen">
+    
+    <div class="flex justify-between items-center mb-8 border-b border-yellow-500/20 pb-4">
+        <div>
+            <h1 class="text-3xl font-bold text-yellow-500 tracking-wider">CAPRII</h1>
+            <p class="text-gray-400">Panel de Gestión de Reservas en Vivo</p>
+        </div>
+        <div class="flex items-center space-x-2">
+            <div id="status-indicator" class="w-3 h-3 rounded-full bg-red-500"></div>
+            <span id="status-text" class="text-sm font-medium text-gray-300">Desconectado</span>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6" id="reservas-grid">
+        <!-- Las reservas se cargarán aquí automáticamente -->
+        <div id="loading" class="col-span-full text-center py-12 text-gray-500">
+            <span class="material-symbols-outlined animate-spin text-4xl mb-4 text-yellow-500">autorenew</span>
+            <p>Conectando a la base de datos y cargando reservas de hoy...</p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 mt-12 mb-4 border-t border-yellow-500/20 pt-8">
+        <h2 class="text-2xl font-bold text-yellow-500">Pedidos y Pagos</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6" id="pedidos-grid">
+        <p id="pedidos-vacio" class="col-span-full text-center py-8 text-gray-500">Todavía no hay pedidos hoy.</p>
+    </div>
+
+    <!-- Archivo de audio para la notificación sonora -->
+    <audio id="alertaSonora" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DE SUPABASE
+        // REEMPLAZA ESTOS VALORES CON TUS CREDENCIALES
+        // ==========================================
+        const SUPABASE_URL = 'https://heysvmwstregxwwaohgq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_xs_A-dyBnZjTa1BZy9_8nA_3AoQWrl6';
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        // Elementos del DOM
+        const grid = document.getElementById('reservas-grid');
+        const pedidosGrid = document.getElementById('pedidos-grid');
+        const pedidosVacio = document.getElementById('pedidos-vacio');
+        const audio = document.getElementById('alertaSonora');
+        const statusIndicator = document.getElementById('status-indicator');
+        const statusText = document.getElementById('status-text');
+        const loading = document.getElementById('loading');
+
+        // Función para renderizar una tarjeta de reserva
+        function crearTarjetaReserva(reserva, isNew = false) {
+            const card = document.createElement('div');
+            card.id = `reserva-${reserva.id}`;
+            card.className = 'bg-gray-800 border border-yellow-500/20 p-6 rounded-lg shadow-lg relative flex flex-col justify-between';
+            
+            // Si es nueva, le damos una animación de pulso más fuerte
+            if (isNew) {
+                card.classList.add('border-yellow-500');
+                card.animate([
+                    { boxShadow: '0 0 0 0 rgba(234, 179, 8, 0.7)' },
+                    { boxShadow: '0 0 0 20px rgba(234, 179, 8, 0)' }
+                ], { duration: 1500, iterations: 2 });
+            }
+
+            // Preparar link de WhatsApp
+            // Mensaje automático para confirmar
+            const mensajeWA = encodeURIComponent(`¡Hola ${reserva.nombre}! Desde Caprii Rest/Bar confirmamos tu reserva para el día ${reserva.fecha} a las ${reserva.hora.substring(0,5)}hs para ${reserva.personas} personas. ¡Te esperamos!`);
+            // Limpiar teléfono (quitar + o espacios si los puso)
+            const telLimpio = reserva.telefono.replace(/[^0-9]/g, '');
+            const linkWA = `https://wa.me/${telLimpio}?text=${mensajeWA}`;
+
+            // Determinar el badge inicial según el estado real guardado en la base
+            const badgesPorEstado = {
+                pendiente: '<span class="bg-gray-700 text-gray-300 text-xs font-bold px-2 py-1 uppercase rounded">PENDIENTE</span>',
+                confirmada: '<span class="bg-green-600 text-white text-xs font-bold px-2 py-1 uppercase rounded">CONFIRMADA</span>',
+                cancelada: '<span class="bg-red-600 text-white text-xs font-bold px-2 py-1 uppercase rounded">CANCELADA</span>'
+            };
+            const badgeInicial = isNew
+                ? '<span class="bg-yellow-500 text-black text-xs font-bold px-2 py-1 uppercase rounded animate-pulse">NUEVA</span>'
+                : (badgesPorEstado[reserva.estado_reserva] || badgesPorEstado.pendiente);
+
+            if (!isNew && reserva.estado_reserva === 'confirmada') {
+                card.classList.add('border-green-600/30');
+            } else if (!isNew && reserva.estado_reserva === 'cancelada') {
+                card.classList.add('border-red-600/30', 'opacity-60');
+            }
+
+            card.innerHTML = `
+                <button onclick="eliminarReserva('${reserva.id}')" title="Eliminar reserva" class="absolute top-3 right-3 text-gray-500 hover:text-red-400 transition-colors">
+                    <span class="material-symbols-outlined text-lg">delete</span>
+                </button>
+                <div>
+                    <div class="flex justify-between items-start mb-4 pr-6">
+                        ${badgeInicial}
+                        <span class="text-gray-400 font-bold">${reserva.hora.substring(0,5)} hs</span>
+                    </div>
+                    <h2 class="text-xl font-bold mb-1 text-white">${reserva.nombre}</h2>
+                    <p class="text-gray-300 mb-1 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm text-yellow-500">call</span> ${reserva.telefono}
+                    </p>
+                    <p class="text-gray-300 mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm text-yellow-500">group</span> ${reserva.personas} personas
+                    </p>
+                    <p class="text-gray-400 text-sm flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">calendar_month</span> ${reserva.fecha}
+                    </p>
+                </div>
+                
+                <div class="mt-6 space-y-2 acciones-reserva">
+                    <a href="${linkWA}" target="_blank" onclick="marcarComoConfirmada('${reserva.id}')" class="w-full block text-center bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">chat</span>
+                        Confirmar por WA
+                    </a>
+                    <button onclick="marcarComoCancelada('${reserva.id}')" class="w-full text-center bg-transparent border border-red-500/50 hover:bg-red-500/10 text-red-400 font-bold py-2 px-4 rounded transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">close</span>
+                        Cancelar
+                    </button>
+                </div>
+            `;
+
+            if (!isNew && reserva.estado_reserva !== 'pendiente') {
+                deshabilitarAcciones(card);
+            }
+
+            return card;
+        }
+
+        // Elimina una reserva de la base y de la pantalla
+        async function eliminarReserva(id) {
+            const confirmado = window.confirm('¿Eliminar esta reserva definitivamente? No se puede deshacer.');
+            if (!confirmado) return;
+
+            const { error } = await supabaseClient.from('reservas').delete().eq('id', id);
+            if (error) {
+                alert('No se pudo eliminar: ' + error.message);
+                return;
+            }
+            const card = document.getElementById(`reserva-${id}`);
+            if (card) card.remove();
+        }
+
+        // Marca la reserva como confirmada (badge verde + update en Supabase)
+        async function marcarComoConfirmada(id) {
+            const card = document.getElementById(`reserva-${id}`);
+            if (card) {
+                const badge = card.querySelector('span.bg-yellow-500, span.bg-gray-700, span.bg-red-600');
+                if(badge) {
+                    badge.className = 'bg-green-600 text-white text-xs font-bold px-2 py-1 uppercase rounded';
+                    badge.innerText = 'CONFIRMADA';
+                }
+                card.classList.remove('border-yellow-500');
+                card.classList.add('border-green-600/30');
+                deshabilitarAcciones(card);
+
+                await supabaseClient.from('reservas').update({ estado_reserva: 'confirmada' }).eq('id', id);
+            }
+        }
+
+        // Marca la reserva como cancelada (badge rojo + update en Supabase)
+        async function marcarComoCancelada(id) {
+            const confirmado = window.confirm('¿Seguro que querés cancelar esta reserva?');
+            if (!confirmado) return;
+
+            const card = document.getElementById(`reserva-${id}`);
+            if (card) {
+                const badge = card.querySelector('span.bg-yellow-500, span.bg-gray-700, span.bg-green-600');
+                if(badge) {
+                    badge.className = 'bg-red-600 text-white text-xs font-bold px-2 py-1 uppercase rounded';
+                    badge.innerText = 'CANCELADA';
+                }
+                card.classList.remove('border-yellow-500', 'border-green-600/30');
+                card.classList.add('border-red-600/30', 'opacity-60');
+                deshabilitarAcciones(card);
+
+                await supabaseClient.from('reservas').update({ estado_reserva: 'cancelada' }).eq('id', id);
+            }
+        }
+
+        // Deshabilita ambos botones de una tarjeta una vez que ya se tomó una acción
+        function deshabilitarAcciones(card) {
+            card.querySelectorAll('.acciones-reserva a, .acciones-reserva button').forEach(el => {
+                el.style.pointerEvents = 'none';
+                el.style.opacity = '0.4';
+            });
+        }
+
+        // ==========================================
+        // PEDIDOS Y PAGOS (Mercado Pago)
+        // ==========================================
+
+        const badgesPago = {
+            pendiente: '<span class="bg-gray-700 text-gray-300 text-xs font-bold px-2 py-1 uppercase rounded">PAGO PENDIENTE</span>',
+            pagado: '<span class="bg-green-600 text-white text-xs font-bold px-2 py-1 uppercase rounded">PAGADO</span>',
+            rechazado: '<span class="bg-red-600 text-white text-xs font-bold px-2 py-1 uppercase rounded">RECHAZADO</span>'
+        };
+
+        function crearTarjetaPedido(pedido) {
+            const card = document.createElement('div');
+            card.id = `pedido-${pedido.id}`;
+            card.className = 'bg-gray-800 border border-yellow-500/20 p-6 rounded-lg shadow-lg flex flex-col justify-between';
+
+            const itemsHtml = (pedido.items || [])
+                .map(it => `<li>${it.cantidad}x ${it.nombre}</li>`)
+                .join('');
+
+            card.innerHTML = `
+                <button onclick="eliminarPedido('${pedido.id}')" title="Eliminar pedido" class="absolute top-3 right-3 text-gray-500 hover:text-red-400 transition-colors">
+                    <span class="material-symbols-outlined text-lg">delete</span>
+                </button>
+                <div>
+                    <div class="flex justify-between items-start mb-4 pr-6">
+                        <span class="pedido-badge">${badgesPago[pedido.estado_pago] || badgesPago.pendiente}</span>
+                        <span class="text-gray-400 font-bold">Mesa ${pedido.mesa}${pedido.piso ? ' · ' + pedido.piso : ''}</span>
+                    </div>
+                    <ul class="text-gray-300 text-sm mb-4 list-disc list-inside space-y-1">${itemsHtml}</ul>
+                    <p class="text-yellow-500 font-bold text-lg">$${pedido.total}</p>
+                </div>
+            `;
+            card.classList.add('relative');
+            return card;
+        }
+
+        // Elimina un pedido de la base y de la pantalla
+        async function eliminarPedido(id) {
+            const confirmado = window.confirm('¿Eliminar este pedido definitivamente? No se puede deshacer.');
+            if (!confirmado) return;
+
+            const { error } = await supabaseClient.from('pedidos').delete().eq('id', id);
+            if (error) {
+                alert('No se pudo eliminar: ' + error.message);
+                return;
+            }
+            const card = document.getElementById(`pedido-${id}`);
+            if (card) card.remove();
+            if (pedidosGrid.children.length === 0 && pedidosVacio) pedidosVacio.style.display = 'block';
+        }
+
+        // Pinta o actualiza una tarjeta de pedido según su estado de pago
+        function pintarPedido(pedido, esNuevo = false) {
+            if (pedidosVacio) pedidosVacio.style.display = 'none';
+
+            let card = document.getElementById(`pedido-${pedido.id}`);
+
+            if (!card) {
+                card = crearTarjetaPedido(pedido);
+                pedidosGrid.insertBefore(card, pedidosGrid.firstChild);
+            } else {
+                // Ya existe: solo actualizamos el badge de estado de pago
+                const badgeWrapper = card.querySelector('.pedido-badge');
+                if (badgeWrapper) badgeWrapper.innerHTML = badgesPago[pedido.estado_pago] || badgesPago.pendiente;
+            }
+
+            if (pedido.estado_pago === 'pagado') {
+                card.classList.remove('border-yellow-500/20');
+                card.classList.add('border-green-600');
+                // Alerta visual + sonora al confirmarse el pago
+                audio.play().catch(() => {});
+                card.animate([
+                    { boxShadow: '0 0 0 0 rgba(34, 197, 94, 0.7)' },
+                    { boxShadow: '0 0 0 20px rgba(34, 197, 94, 0)' }
+                ], { duration: 1200, iterations: 2 });
+            } else if (pedido.estado_pago === 'rechazado') {
+                card.classList.add('border-red-600', 'opacity-60');
+            } else if (esNuevo) {
+                audio.play().catch(() => {});
+                card.classList.add('border-yellow-500');
+            }
+        }
+
+        async function initDashboard() {
+            try {
+                // 1. Cargar reservas pendientes actuales (hoy y futuras)
+                const hoy = new Date().toISOString().split('T')[0];
+                const { data, error } = await supabaseClient
+                    .from('reservas')
+                    .select('*')
+                    .gte('fecha', hoy)
+                    .order('fecha', { ascending: true })
+                    .order('hora', { ascending: true });
+
+                if (error) throw error;
+
+                if(loading) loading.style.display = 'none';
+
+                // Mostrar en UI
+                data.forEach(reserva => {
+                    grid.appendChild(crearTarjetaReserva(reserva, false));
+                });
+
+                // Indicador de conexión exitosa
+                statusIndicator.className = 'w-3 h-3 rounded-full bg-green-500';
+                statusText.innerText = 'Conectado - Escuchando nuevas reservas';
+
+                // 1b. Cargar pedidos de hoy
+                const inicioHoy = new Date();
+                inicioHoy.setHours(0, 0, 0, 0);
+                const { data: pedidosData, error: pedidosError } = await supabaseClient
+                    .from('pedidos')
+                    .select('*')
+                    .gte('created_at', inicioHoy.toISOString())
+                    .order('created_at', { ascending: false });
+
+                if (!pedidosError && pedidosData) {
+                    pedidosData.forEach(p => pintarPedido(p, false));
+                }
+
+                // 2. Suscribirse a cambios en tiempo real (Realtime)
+                supabaseClient
+                    .channel('custom-all-channel')
+                    .on(
+                        'postgres_changes',
+                        { event: 'INSERT', schema: 'public', table: 'reservas' },
+                        (payload) => {
+                            console.log('¡Nueva reserva recibida!', payload);
+                            
+                            // Intentar reproducir el sonido
+                            audio.play().catch(e => console.log('El navegador requiere interacción previa para reproducir sonido.', e));
+                            
+                            // Insertar al inicio del grid
+                            const nuevaTarjeta = crearTarjetaReserva(payload.new, true);
+                            grid.insertBefore(nuevaTarjeta, grid.firstChild);
+                        }
+                    )
+                    .on(
+                        'postgres_changes',
+                        { event: 'INSERT', schema: 'public', table: 'pedidos' },
+                        (payload) => {
+                            console.log('¡Nuevo pedido recibido!', payload);
+                            pintarPedido(payload.new, true);
+                        }
+                    )
+                    .on(
+                        'postgres_changes',
+                        { event: 'UPDATE', schema: 'public', table: 'pedidos' },
+                        (payload) => {
+                            console.log('Pago actualizado', payload);
+                            pintarPedido(payload.new, false);
+                        }
+                    )
+                    .subscribe((status) => {
+                        if (status === 'SUBSCRIBED') {
+                            console.log('Suscrito exitosamente al canal de Realtime');
+                        }
+                    });
+
+            } catch (err) {
+                console.error("Error al inicializar dashboard:", err);
+                statusText.innerText = 'Error de conexión';
+                if(loading) loading.innerHTML = `<p class="text-red-500">Error al conectar: ${err.message}</p>`;
+            }
+        }
+
+        // Iniciar
+        initDashboard();
+
+        // Hack para habilitar audio en navegadores modernos (requiere 1 click en la pantalla)
+        document.body.addEventListener('click', () => {
+            audio.load(); // Prepara el audio permitiendo su reproducción automática futura
+        }, { once: true });
+    </script>
+</body>
+</html>

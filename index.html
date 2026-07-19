@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Caprii - Rest / Bar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#254188",
+                        "inverse-primary": "#735c00",
+                        "deep-onyx": "#0A0A0A",
+                        "primary": "#f2ca50",
+                        "on-primary-fixed": "#241a00",
+                        "surface-container-low": "#1c1b1b",
+                        "background": "#131313",
+                        "on-tertiary-fixed": "#00174b",
+                        "on-secondary-container": "#ff9a85",
+                        "on-error-container": "#ffdad6",
+                        "surface-variant": "#353534",
+                        "primary-fixed": "#ffe088",
+                        "surface-container-high": "#2a2a2a",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#3e0500",
+                        "on-secondary-fixed-variant": "#802918",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-background": "#e5e2e1",
+                        "surface-dim": "#131313",
+                        "on-tertiary-fixed-variant": "#27438a",
+                        "tertiary-fixed": "#dbe1ff",
+                        "surface": "#131313",
+                        "on-surface-variant": "#d0c5af",
+                        "surface-container-highest": "#353534",
+                        "inverse-on-surface": "#313030",
+                        "surface-tint": "#e9c349",
+                        "secondary-fixed-dim": "#ffb4a5",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-container": "#97b0ff",
+                        "on-primary": "#3c2f00",
+                        "primary-fixed-dim": "#e9c349",
+                        "muted-terracotta": "#8E4A39",
+                        "tertiary": "#bfcdff",
+                        "error": "#ffb4ab",
+                        "secondary-container": "#802918",
+                        "tertiary-fixed-dim": "#b4c5ff",
+                        "warm-ivory": "#F9F6F0",
+                        "on-tertiary": "#082b72",
+                        "outline": "#99907c",
+                        "gold-leaf": "#F2D472",
+                        "on-secondary": "#611205",
+                        "on-primary-container": "#554300",
+                        "secondary": "#ffb4a5",
+                        "on-primary-fixed-variant": "#574500",
+                        "primary-container": "#d4af37",
+                        "on-surface": "#e5e2e1",
+                        "secondary-fixed": "#ffdad3",
+                        "surface-bright": "#3a3939",
+                        "on-error": "#690005",
+                        "surface-container": "#201f1f",
+                        "outline-variant": "#4d4635"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "margin-mobile": "20px",
+                        "section-gap": "120px",
+                        "margin-desktop": "80px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["DM Sans"],
+                        "label-caps": ["DM Sans"],
+                        "headline-md": ["Playfair Display"],
+                        "display-lg": ["Playfair Display"],
+                        "body-md": ["DM Sans"],
+                        "headline-lg-mobile": ["Playfair Display"],
+                        "title-lg": ["DM Sans"],
+                        "headline-lg": ["Playfair Display"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.15em", "fontWeight": "700"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "500"}],
+                        "display-lg": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-lg": ["48px", {"lineHeight": "56px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        html { scroll-behavior: smooth; }
+        .garnish-line {
+            width: 1px;
+            height: 60px;
+            background-color: theme('colors.gold-leaf');
+            margin: 0 auto;
+        }
+        .garnish-line-horizontal {
+            height: 1px;
+            width: 60px;
+            background-color: theme('colors.gold-leaf');
+        }
+        /* Bloom effect */
+        .glow-primary {
+            box-shadow: 0 0 15px theme('colors.primary-container');
+        }
+
+        /* Scroll Animations */
+        section, footer {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        section.active, footer.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-deep-onyx text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-deep-onyx">
+<!-- 1. FIXED NAVBAR -->
+<nav class="fixed top-0 w-full z-50 bg-deep-onyx/90 backdrop-blur-md border-b border-gold-leaf/20">
+<div class="flex justify-between items-center px-margin-desktop py-unit max-w-full mx-auto md:px-margin-desktop px-margin-mobile h-20">
+<a class="flex-shrink-0" href="#">
+<img alt="Caprii Logo" class="h-12 w-auto object-contain" src="data:image/png;base64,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"/>
+</a>
+<div class="hidden md:flex space-x-8 items-center font-label-caps text-label-caps">
+<a class="text-warm-ivory hover:text-primary transition-colors duration-300" href="#menu">Menú</a>
+<a class="text-warm-ivory hover:text-primary transition-colors duration-300" href="#nosotros">Nosotros</a>
+<a class="text-warm-ivory hover:text-primary transition-colors duration-300" href="#galeria">Galería</a>
+<a class="text-warm-ivory hover:text-primary transition-colors duration-300" href="#reservas">Reservas</a>
+</div>
+<div class="hidden md:block">
+<a class="bg-primary-container text-deep-onyx font-label-caps text-label-caps px-6 py-3 rounded uppercase tracking-widest hover:glow-primary transition-shadow duration-300" href="#reservas">Reservar mesa</a>
+</div>
+<!-- Mobile menu button -->
+<button class="md:hidden text-warm-ivory focus:outline-none">
+<span class="material-symbols-outlined text-3xl">menu</span>
+</button>
+</div>
+</nav>
+<!-- 2. HERO -->
+<header class="relative w-full h-screen flex items-center justify-center pt-20">
+<div class="absolute inset-0 z-0" data-alt="A sophisticated, dimly lit high-end restaurant and cocktail bar interior at night. Warm amber lighting from candles on tables and subtle ambient spotlights create a deep, moody, and elegant Nocturnal Elegance aesthetic. Deep blacks and gold highlights. A pristine, inviting atmosphere with blurred background elements showing a stylish bar counter." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDMpYoJ0HUhxy7EkC1NenStu4yXEG1KsLx_L0dhEt4la8ZhbBDyGDwyK_jc5vs1CXyXmP2d_92nQdP2RgUQ2JhpLHSnAayLiqj53RGsTja_f0uPPZCt0D-ZjrjiFSiIPBb1aNyV_49PZbKOFruW6Hvk2WSytoPTKXHAnFMYG8KtMrhNqTuomErfl8rEDX6KzmhDxfGQRhBq7f-pCav-oRs8GhEp_IOCbtJuPNRZMl6dgDP446IByy9S466Z10hECH4CpJf2gpojH5k')">
+<div class="absolute inset-0 bg-deep-onyx/70 bg-gradient-to-t from-deep-onyx to-transparent"></div>
+</div>
+<div class="relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
+<span class="font-label-caps text-label-caps text-primary tracking-widest mb-6 uppercase">Rest / Bar · Jujuy</span>
+<h1 class="font-display-lg text-display-lg text-warm-ivory mb-8 md:text-display-lg text-headline-lg-mobile">Donde la buena comida se encuentra con la noche perfecta</h1>
+<div class="garnish-line mb-8"></div>
+<div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">
+<a class="px-8 py-4 bg-transparent border border-gold-leaf text-warm-ivory font-label-caps text-label-caps uppercase hover:bg-gold-leaf/10 transition-colors duration-300" href="#menu">Ver menú</a>
+<a class="px-8 py-4 bg-primary-container text-deep-onyx font-label-caps text-label-caps uppercase glow-primary hover:bg-primary transition-colors duration-300" href="#reservas">Reservar ahora</a>
+</div>
+</div>
+</header>
+<!-- 3. TRUST BAR -->
+<section class="bg-surface-container-low border-b border-gold-leaf/10 py-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-gold-leaf/20">
+<div class="flex flex-col items-center justify-center p-4">
+<span class="material-symbols-outlined text-primary text-3xl mb-2" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+<span class="font-title-lg text-title-lg text-warm-ivory">Cocina de autor</span>
+</div>
+<div class="flex flex-col items-center justify-center p-4">
+<span class="material-symbols-outlined text-primary text-3xl mb-2" style="font-variation-settings: 'FILL' 1;">local_bar</span>
+<span class="font-title-lg text-title-lg text-warm-ivory">Cócteles de autor</span>
+</div>
+<div class="flex flex-col items-center justify-center p-4">
+<div class="flex items-center text-primary mb-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star_half</span>
+</div>
+<span class="font-title-lg text-title-lg text-warm-ivory">4.8 en Google</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. MENU HIGHLIGHTS -->
+<section class="py-section-gap bg-deep-onyx" id="menu">
+<div class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop">
+<div class="flex flex-col items-center mb-16 text-center">
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-headline-lg-mobile text-warm-ivory mb-4">Lo que no podés dejar de probar</h2>
+<div class="garnish-line-horizontal"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+<!-- Dish 1 -->
+<div class="group cursor-pointer">
+<div class="relative w-full aspect-square mb-6 overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A beautifully plated gourmet author cuisine dish featuring a tender cut of meat with vibrant purees and delicate microgreens on a matte black plate. Dramatic top-down lighting typical of high-end restaurant photography, highlighting the textures and rich colors against a dark, elegant background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCL_Tt16FEa8I1bNk_2GDitKdgk2-cUVE1s9Zz-hb2gQKiMFWDRQAOWg4GQwHPBzLxEKvrOmyZMkhiggtg5HHZL_9ENJklLzfVg0ASszR9amKXpxsvxmSfvw2i41UP1O0GXTgPgWGC5IzgonwbL6p2YPfpFWDEzfRSsQUAtUNg0nt5LA57OZTcPcQpe2eyp9BgRELqJKrTNyrNbD8PBu69hXS0is-csUm6Gp6W4TnSJeLodLwdJUCvKfd_7KDlcmx4BMtyzNTYZv_0"/>
+</div>
+<div class="flex justify-between items-start border-b border-gold-leaf/20 pb-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-warm-ivory mb-2">Ojo de Bife Añejado</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Puré de boniato ahumado, chimichurri de la casa.</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary ml-4">$28k</span>
+</div>
+</div>
+<!-- Drink 1 -->
+<div class="group cursor-pointer">
+<div class="relative w-full aspect-square mb-6 overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A visually striking signature cocktail in an elegant crystal coupe glass, resting on a dark marble bar top. The drink is a deep amber color, garnished with a smoking cinnamon stick and a twist of orange peel. Moody, low-key lighting illuminates the glass against a deep onyx background, fitting the Nocturnal Elegance theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7qUA8Urb-u8swvAR1l4qwaHwVQHtT71AprhjnlGPED_mWYfB3DWWV8nJ3FRblitih0WxYX_bKC1J14bNJke81QfN4MPfCNTznU6vrgpPyOMUE8mZICp27SLH6xz0SLp80cVdgAh-bq5Tv28ijL7ivMcHOx1bynueUTlWtuUe9oUYoXFeBobZaGPgglglG_nt4lf8RAjovcpL-uOWghEiHUYZ4Ndk8QRAMQz34pqeZzD6T-3UPnGjyEfwVp_szQsN_HBg0zDSgbb8"/>
+</div>
+<div class="flex justify-between items-start border-b border-gold-leaf/20 pb-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-warm-ivory mb-2">Humo de Caprii</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Bourbon, vermouth rosso, bitter de naranja, humo de canela.</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary ml-4">$9k</span>
+</div>
+</div>
+<!-- Dish 2 -->
+<div class="group cursor-pointer">
+<div class="relative w-full aspect-square mb-6 overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="An exquisite minimalist dessert presentation featuring a dark chocolate dome with gold leaf accents on a textured slate plate. Served alongside a quenelle of stark white vanilla bean ice cream. The lighting is cinematic, casting soft shadows that emphasize the premium, dark aesthetic of a luxury dining experience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6c7KpYcq__PvzV_PWZDFqgUTXFUOwhUBLj3bsaEWzqspAdLRF_KtnEOeNhoTiYjdrbdmAFLEkYpJdtgTXATwcQTyPdwT9u1bt6Xyi7-3Qmim5kcdMKvOCY2pceJ32MLqFfg83AZIHu_SUqK7zA2yXQVW_EqDRVqbqpO8trvEWfmcaKztcceuqed-xfPrbklzkzFU0pdEfGUW9TsAdn2tD-EOqgOmlh9hLSpOxJ-xWfGBPfuz-N83plB_qvg40N5fMqFiPoCeqbi0"/>
+</div>
+<div class="flex justify-between items-start border-b border-gold-leaf/20 pb-4">
+<div>
+<h3 class="font-title-lg text-title-lg text-warm-ivory mb-2">Domo de Chocolate Amargo</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Centro líquido de frutos rojos, helado de vainilla, oro comestible.</p>
+</div>
+<span class="font-title-lg text-title-lg text-primary ml-4">$12k</span>
+</div>
+</div>
+</div>
+<div class="text-center">
+<button id="btn-open-menu" onclick="openMenuModal()" class="inline-block px-8 py-4 bg-transparent border border-gold-leaf text-warm-ivory font-label-caps text-label-caps uppercase hover:bg-gold-leaf/10 transition-colors duration-300">Ver carta completa</button>
+</div>
+</div>
+</section>
+<!-- 5. OUR STORY -->
+<section class="py-section-gap bg-surface-container-low border-y border-gold-leaf/10" id="nosotros">
+<div class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+<div>
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-headline-lg-mobile text-warm-ivory mb-6">Caprii nació de una idea simple</h2>
+<div class="garnish-line-horizontal mb-8"></div>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-6">
+                        Crear un espacio donde el tiempo se detenga. Un refugio en medio de la ciudad diseñado para aquellos que buscan algo más que una simple cena.
+                    </p>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+                        Nuestra cocina de autor y coctelería de vanguardia se fusionan en un ambiente oscuro, elegante e íntimo. Cada detalle, desde la iluminación hasta la selección musical, está curado para ofrecer una experiencia nocturna inigualable.
+                    </p>
+</div>
+<div class="relative h-[600px] border border-gold-leaf/20">
+<img class="w-full h-full object-cover" data-alt="A candid, artistic black and white portrait of the head chef and lead mixologist standing confidently in the dimly lit restaurant venue. They are dressed in sleek, dark modern hospitality uniforms. The background shows blurred details of the upscale restaurant interior, conveying professionalism, passion, and the sophisticated Nocturnal Elegance brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALQRNub57vEdIDsnG6GIfxQcHwmHp7-1ihUf_smN56CinPQnBaj8SDwG9w3HmktfwhYYJ2SsjC2k1W1-lSLCyJz6mNCuXQBFF9X0vMsABqt6uSWdBDy6du7ZthY4c-Zi0ZGLYm0iuKiCbcwbqMnBuUPGiDf_UaISSQ_DtCeeSAO-vEdQA1Nv5MiNOy48tKiuyKzpnbTF3O2V2o_34vJ6PnCm8RLcvXjBo_2vwBQ1x-Vsj1qHLUqbq-l2z2Kw7nAfLuWEIh_Wu6rrE"/>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. GALLERY -->
+<section class="py-section-gap bg-deep-onyx" id="galeria">
+<div class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop">
+<div class="flex flex-col items-center mb-16 text-center">
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-headline-lg-mobile text-warm-ivory mb-4">Viví la experiencia</h2>
+<div class="garnish-line-horizontal"></div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+<div class="relative aspect-[4/5] group cursor-pointer overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" data-alt="Interior view of a luxurious restaurant lounge area at night, featuring plush dark velvet seating, low mahogany tables, and dramatic spotlighting. The aesthetic is deep onyx and gold, perfectly capturing the high-end Nocturnal Elegance theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9KbH01UrVMQ_QU63nd2gSkTjQTxkq5eriNV1NamcAOSYIg93ShHd69Oo8aHws3h0WdZd21l6srVRZBQJzP89xyf6XikbNki2dEKQ0Flql-y6X-NVVsSXwB5VWU53A13H2-2wOX8WqdVEemr_5e1DbmYnQQOeRfkHUloQcRnqFfkQf1Xe2xQHGBsm1D8qv7VHsppq9XZ-1QFs5ckwbR7eFOCh_mK-T-yOR3Yp5uTATDH4SKi8XYNbyWjKA0zh6l7WmLFi6rdAZx7M"/>
+<div class="absolute inset-0 bg-deep-onyx/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="material-symbols-outlined text-warm-ivory text-4xl">zoom_in</span>
+</div>
+</div>
+<div class="relative aspect-[4/5] group cursor-pointer overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" data-alt="Close up of a bartender pouring a perfectly crafted cocktail from a mixing glass into a chilled coupe. The liquid glows amber under a sharp spotlight in the otherwise dark, moody bar environment. High contrast, elegant composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeO9v2owK6IN9NgTRrMOWI9rjwWsPR9lD4tPF6RUkJYIV2fPzPQE9RLGcBJYVmhQqqRB0saLnaFyhbINX2CfaSl63lRs9rH2lWX8rUGlNRCLchpLHIc4Gkj6zxryVOkOkwzfmSYxYdEk4MX57_weH54diKKG0jvfercAFyS3RSqjkfmUuK3MuEfC72TIpKSR_Abtvll8bRzEJG-e1SgjW6u8HOcZA52Oegy_ddCuFgXqDnrA02CY2ovPzU_G5SiTT9lBwYJcuJ27s"/>
+<div class="absolute inset-0 bg-deep-onyx/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="material-symbols-outlined text-warm-ivory text-4xl">zoom_in</span>
+</div>
+</div>
+<div class="relative aspect-[4/5] group cursor-pointer overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" data-alt="A beautifully set dining table for two in a dark, romantic corner of the restaurant. Featuring polished dark flatware, crystal wine glasses, and a single lit candle providing a warm golden glow. Deep shadows and high contrast highlight the premium dining experience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQJyUtQIaKNqEwoelUop4iIv3vKeOh33TBYnB-8XLB-jEkjroa2vYC9pMLCd7nx5h-tKZRVauTj8t_sLLbyz3-HObf-T87ikZvts4IQuIr_IIgiObNKZFqZec1tlHNABq2al0f2fetdmG907eP56oUkLwe8txz1bqgMhJQQIdnyS7bbi45D-r5-jkrpNqTU6D3LDpiIED9lPDF39dfE1zcBTdYSxBiOTwnnthtUYfOdobIPyRMAz6VGlZ0O_Q91MoRcnpxv8SVbwQ"/>
+<div class="absolute inset-0 bg-deep-onyx/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="material-symbols-outlined text-warm-ivory text-4xl">zoom_in</span>
+</div>
+</div>
+<div class="relative aspect-[4/5] group cursor-pointer overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" data-alt="A close-up shot of an artisanal appetizer featuring fresh seafood adorned with edible flowers on a dark ceramic plate. The lighting emphasizes the freshness and vibrant colors against the deep onyx background, a hallmark of author cuisine." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD03vHHDhk-E9G6ajqw5lThD1PEqHZkEUYcjooMTrwt-DLJzV5zX_x13bsb5YxzJUxmUYGGME9Zw3ZUFrdXQYfz0oSUi-_VE8CTmtwB9s8O_F_01EToKS-cyRlcNNfOywtO5Jo_CJFLbG2EIAkA9e-ygsd3GSqCnoKMXfptHQuzNEGCxhMeMLRbP-cSLO9amP9Z8y68jR3bwWSCMcyM83dQcsw9W9YC9B-OUF4JmU-0meCxUYsNNGuJ305BTnaIummMblOIzjfsgdc"/>
+<div class="absolute inset-0 bg-deep-onyx/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="material-symbols-outlined text-warm-ivory text-4xl">zoom_in</span>
+</div>
+</div>
+<div class="relative aspect-[4/5] group cursor-pointer overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" data-alt="A wide shot of the illuminated back bar, showcasing an impressive collection of premium spirits. The shelves are softly backlit with warm gold light, creating a stunning visual focal point in the dark, moody restaurant setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiRaroIXZYnhcKClBBY1TRSO8JqKwaqmqlYOm4FG4P_DDEiJSuYo3NwaExjIfx1QZLEdBVXWe6f2xsfOjQAUMx8koX73L3o_jn1F55eh0KnDzF8B6VpJvTZFibd3Lyw0KTaAhVuLwiOy-TsyTXJJBwxpZv_hm_bOXIur_zW_kCOXsRA3e-uwmbaaSi3-Em4u4Va0J1fR8EAbrbNSTLauegRjJHLCF0JQfmqySg8teRbzxp1AkDMSabToG4WEJAWTepQsjuDP2P-Uk"/>
+<div class="absolute inset-0 bg-deep-onyx/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="material-symbols-outlined text-warm-ivory text-4xl">zoom_in</span>
+</div>
+</div>
+<div class="relative aspect-[4/5] group cursor-pointer overflow-hidden border border-gold-leaf/20">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" data-alt="Guests enjoying themselves in the softly lit dining room. They are elegantly dressed, engaged in conversation, holding wine glasses. The photo captures the lively yet intimate atmosphere of the restaurant, maintaining the dark, sophisticated aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCH-8Vp9cNjO1FViilhdxbzllgqGOVPRH3dS5sw5D-XSaSuNEBtp9pntQc0brARau9vHdwnbBk80zmVc4qBQg0lQGoHZ721Jnos1vGB8bujbyxYYzKdASMXMJqlHRuffnFe5QL_1ZjfYjdZS8RkR_N-bsp0NgCgjVSVpQ9inaB0HF-OwL7YdulT52QrireihfrEzry-IyS0gvZMdcMxkY4XhQFmDDwh-3Qq8YMdb5YSa-6NygJkARDnfsLQdzatyefBj2NWKD7d5To"/>
+<div class="absolute inset-0 bg-deep-onyx/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="material-symbols-outlined text-warm-ivory text-4xl">zoom_in</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. RESERVATIONS -->
+<section class="py-section-gap bg-surface-container-high border-y border-gold-leaf/10" id="reservas">
+<div class="max-w-3xl mx-auto px-margin-mobile md:px-margin-desktop text-center">
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-headline-lg-mobile text-warm-ivory mb-4">¿Listo para venir?</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-10">Asegurá tu mesa para una noche inolvidable.</p>
+<form id="reservaForm" class="space-y-8 text-left">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="relative">
+<input required class="w-full bg-transparent border-0 border-b border-warm-ivory/50 text-warm-ivory focus:ring-0 focus:border-primary font-body-md text-body-md py-2 px-0 transition-colors" id="nombre" placeholder="Nombre completo" type="text"/>
+</div>
+<div class="relative">
+<input required class="w-full bg-transparent border-0 border-b border-warm-ivory/50 text-warm-ivory focus:ring-0 focus:border-primary font-body-md text-body-md py-2 px-0 transition-colors" id="telefono" placeholder="Teléfono / WhatsApp" type="tel"/>
+</div>
+<div class="relative">
+<input required class="w-full bg-transparent border-0 border-b border-warm-ivory/50 text-warm-ivory focus:ring-0 focus:border-primary font-body-md text-body-md py-2 px-0 transition-colors [color-scheme:dark]" id="fecha" type="date"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="relative">
+<input required class="w-full bg-transparent border-0 border-b border-warm-ivory/50 text-warm-ivory focus:ring-0 focus:border-primary font-body-md text-body-md py-2 px-0 transition-colors [color-scheme:dark]" id="hora" type="time"/>
+</div>
+<div class="relative">
+<select required class="w-full bg-transparent border-0 border-b border-warm-ivory/50 text-warm-ivory focus:ring-0 focus:border-primary font-body-md text-body-md py-2 px-0 transition-colors [&amp;&gt;option]:bg-deep-onyx [&amp;&gt;option]:text-warm-ivory" id="personas">
+<option disabled="" hidden="" selected="" value="">Personas</option>
+<option value="1">1 Persona</option>
+<option value="2">2 Personas</option>
+<option value="3">3 Personas</option>
+<option value="4">4 Personas</option>
+<option value="5+">5+ Personas</option>
+</select>
+</div>
+</div>
+</div>
+<div class="text-center pt-8">
+<button class="w-full md:w-auto px-12 py-4 bg-primary-container text-deep-onyx font-label-caps text-label-caps uppercase glow-primary hover:bg-primary transition-colors duration-300" type="submit">Confirmar reserva</button>
+</div>
+</form>
+</div>
+</section>
+<!-- 8. TESTIMONIALS -->
+<section class="py-section-gap bg-deep-onyx">
+<div class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop">
+<div class="flex flex-col items-center mb-16 text-center">
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-headline-lg-mobile text-warm-ivory mb-4">Lo que dicen nuestros clientes</h2>
+<div class="garnish-line-horizontal"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-surface-container-low p-8 border border-gold-leaf/10 flex flex-col justify-between">
+<div>
+<div class="flex items-center text-primary mb-4">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant italic mb-6">"Una experiencia increíble. La iluminación, la música y sobre todo, la comida. El Ojo de Bife es espectacular. Sin duda volveremos."</p>
+</div>
+<span class="font-label-caps text-label-caps text-warm-ivory uppercase">— Martín S.</span>
+</div>
+<div class="bg-surface-container-low p-8 border border-gold-leaf/10 flex flex-col justify-between">
+<div>
+<div class="flex items-center text-primary mb-4">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant italic mb-6">"La barra es un 10. Los tragos de autor tienen un nivel que no se encuentra fácil en la ciudad. El ambiente es perfecto para una cita."</p>
+</div>
+<span class="font-label-caps text-label-caps text-warm-ivory uppercase">— Valeria G.</span>
+</div>
+<div class="bg-surface-container-low p-8 border border-gold-leaf/10 flex flex-col justify-between">
+<div>
+<div class="flex items-center text-primary mb-4">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star_half</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant italic mb-6">"Atención impecable. Te hacen sentir especial desde que cruzás la puerta. Recomiendo pedir sugerencias de maridaje."</p>
+</div>
+<span class="font-label-caps text-label-caps text-warm-ivory uppercase">— Lucas M.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 9. PRACTICAL INFO -->
+<section class="py-section-gap bg-surface-container-low border-t border-gold-leaf/10">
+<div class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+<div>
+<h3 class="font-headline-md text-headline-md text-warm-ivory mb-6">Horarios</h3>
+<ul class="space-y-4 font-body-md text-body-md text-on-surface-variant">
+<li class="flex justify-between border-b border-gold-leaf/10 pb-2">
+<span>Miércoles a Jueves</span>
+<span>20:00 - 02:00</span>
+</li>
+<li class="flex justify-between border-b border-gold-leaf/10 pb-2">
+<span>Viernes y Sábado</span>
+<span>20:00 - 04:00</span>
+</li>
+<li class="flex justify-between border-b border-gold-leaf/10 pb-2">
+<span>Domingo</span>
+<span>20:00 - 01:00</span>
+</li>
+<li class="flex justify-between text-primary/70 pb-2">
+<span>Lunes y Martes</span>
+<span>Cerrado</span>
+</li>
+</ul>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-warm-ivory mb-6">Contacto</h3>
+<ul class="space-y-6 font-body-md text-body-md text-on-surface-variant">
+<li class="flex items-center gap-4 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined">call</span>
+<span>+54 9 11 1234-5678</span>
+</li>
+<li class="flex items-center gap-4 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined">mail</span>
+<span>reservas@caprii.com</span>
+</li>
+<li class="flex items-center gap-4 hover:text-primary transition-colors cursor-pointer">
+<svg class="w-6 h-6 fill-current" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg>
+<span>@caprii.restbar</span>
+</li>
+</ul>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-warm-ivory mb-6">Ubicación</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Av. Libertad 594 - LGSM, Jujuy</p>
+<div class="w-full h-48 border border-gold-leaf/20 bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover grayscale opacity-80 hover:opacity-100 transition-opacity" data-alt="A stylized, elegant dark-mode map view of a city location. The map uses a minimalist color palette with deep blacks, subtle charcoal greys for streets, and a distinct gold pin marking the restaurant's location. The overall aesthetic is clean and high-end, fitting the Nocturnal Elegance design system." data-location="Jujuy" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvNE5aXB3-fNmaBytTJU880TWZua_D9t02nyz8D4s4hAOCo_dPkRmmT5fc13O9M703ZSAe_PUJ11CsQ8Thxx8nSnto1sypNC7li9nbSRbnqD_8483cmaB-C5i8ngrDZBRKwZpPjLxvHMRFdeqlZuq2So3_wgVpmSX7D7h5kizDc6_PAYG_YbHoYVq4KvU-MExvWeu8kh6SgTM-YV-qA2wqv84ZKbEh5oW2_yV80rUOLmK7CIY3kpoSLW5RPKlx4D0KGtICND_CeNc"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 10. FOOTER -->
+<footer class="w-full py-section-gap bg-deep-onyx border-t border-gold-leaf/10 fade-in transition-opacity">
+<div class="flex flex-col items-center gap-unit px-margin-desktop text-center">
+<img alt="Caprii Logo" class="h-10 w-auto object-contain mb-6 grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-500" src="data:image/png;base64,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"/>
+<div class="flex flex-wrap justify-center gap-8 mb-8 font-body-md text-body-md">
+<a class="text-on-surface-variant hover:text-gold-leaf transition-all" href="#">Privacidad</a>
+<a class="text-on-surface-variant hover:text-gold-leaf transition-all" href="#">Términos</a>
+<a class="text-on-surface-variant hover:text-gold-leaf transition-all" href="#">Contacto</a>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant/50">© 2024 Caprii. Todos los derechos reservados.</p>
+</div>
+</footer>
+<!-- FLOATING WHATSAPP -->
+<div class="fixed bottom-8 right-8 z-50 flex items-center justify-center">
+<a aria-label="WhatsApp Support" class="bg-surface-container-highest fixed bottom-gutter right-gutter rounded-full p-4 border border-gold-leaf/30 shadow-lg shadow-primary/20 text-primary hover:scale-110 hover:shadow-primary/40 transition-all group flex items-center justify-center" href="#">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">chat</span>
+</a>
+</div>
+
+<!-- MENU MODAL -->
+<div id="menu-modal" class="fixed inset-0 z-[100] bg-deep-onyx overflow-y-auto" style="display:none; opacity:0; transition: opacity 0.4s ease;">
+
+  <!-- Modal Header sticky -->
+  <div class="sticky top-0 z-10 bg-deep-onyx/95 backdrop-blur-md border-b border-gold-leaf/20">
+    <div class="max-w-7xl mx-auto px-6 md:px-20 flex items-center justify-between h-20">
+      <div class="flex items-center gap-4">
+        <div class="garnish-line-horizontal" style="width:32px;"></div>
+        <span class="font-display-lg text-warm-ivory" style="font-family:'Playfair Display',serif; font-size:24px; font-weight:700;">Menú Completo</span>
+      </div>
+      <button onclick="closeMenuModal()" class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-2 font-label-caps text-label-caps uppercase">
+        <span class="material-symbols-outlined">close</span>
+        Cerrar
+      </button>
+    </div>
+    <!-- Tabs -->
+    <div class="max-w-7xl mx-auto px-6 md:px-20">
+      <div class="flex overflow-x-auto gap-0 border-t border-gold-leaf/10 scrollbar-hide" id="menu-tabs">
+        <button onclick="showTab('entradas')" class="menu-tab-btn active-tab font-label-caps text-label-caps uppercase px-6 py-4 whitespace-nowrap transition-all" data-tab="entradas">Entradas</button>
+        <button onclick="showTab('principales')" class="menu-tab-btn font-label-caps text-label-caps uppercase px-6 py-4 whitespace-nowrap transition-all" data-tab="principales">Platos Principales</button>
+        <button onclick="showTab('postres')" class="menu-tab-btn font-label-caps text-label-caps uppercase px-6 py-4 whitespace-nowrap transition-all" data-tab="postres">Postres</button>
+        <button onclick="showTab('cocteleria')" class="menu-tab-btn font-label-caps text-label-caps uppercase px-6 py-4 whitespace-nowrap transition-all" data-tab="cocteleria">Coctelería</button>
+        <button onclick="showTab('vinos')" class="menu-tab-btn font-label-caps text-label-caps uppercase px-6 py-4 whitespace-nowrap transition-all" data-tab="vinos">Vinos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Content -->
+  <div class="max-w-7xl mx-auto px-6 md:px-20 py-16">
+
+    <!-- Intro -->
+    <div class="text-center mb-20">
+      <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">Una experiencia culinaria diseñada para despertar los sentidos, donde la técnica de autor se encuentra con los ingredientes más nobles.</p>
+    </div>
+
+    <!-- ENTRADAS -->
+    <div id="tab-entradas" class="menu-tab-content">
+      <h2 class="font-headline-lg text-warm-ivory mb-3" style="font-family:'Playfair Display',serif; font-size:40px; font-weight:600;">Entradas</h2>
+      <div class="garnish-line-horizontal mb-12"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-0">
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Croquetas de Jamón</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Jamón ibérico, bechamel trufada, alioli de ajo negro.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$14</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Burrata con Pesto</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Burrata fresca, pesto de albahaca genovesa, tomates cherry y rúcula.</p>
+              <span class="mt-2 inline-block border border-gold-leaf/50 text-gold-leaf px-2 py-0.5" style="font-size:10px; letter-spacing:0.12em; font-weight:700;">VEGETARIANO</span>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$18</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Carpaccio de Res</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Lomo crudo, alcaparras, Mina, lascas de parmesano, rúcula de mostaza antigua.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$22</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Empanadas de Autor</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Masa fresca al horno. Relleno de cordero trenzado, ají agridulce y cítricos.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$15</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PLATOS PRINCIPALES -->
+    <div id="tab-principales" class="menu-tab-content hidden">
+      <h2 class="font-headline-lg text-warm-ivory mb-3" style="font-family:'Playfair Display',serif; font-size:40px; font-weight:600;">Platos Principales</h2>
+      <div class="garnish-line-horizontal mb-12"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-0">
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Ojo de Bife</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Bife añejo 45 días, papas dauphine, chimichurri ahumado de la casa.</p>
+              <span class="mt-2 inline-block border border-primary/60 text-primary px-2 py-0.5" style="font-size:10px; letter-spacing:0.12em; font-weight:700;">PREMIUM</span>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$45</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Salmón Grillado</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Salmón rosado, puré de coliflor tostada, espárragos, gremolata cítrica.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$38</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Risotto de Hongos</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Arroz carnaroli, shiitake & porcini y portobello, aceite de trufa, queso blanco.</p>
+              <span class="mt-2 inline-block border border-gold-leaf/50 text-gold-leaf px-2 py-0.5" style="font-size:10px; letter-spacing:0.12em; font-weight:700;">VEGANO</span>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$22</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Ravioles de Cordero</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Pasta fresca rellena de cordero braseado, demi-glace al merlot, hojuelas de parmesano.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$34</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Burger Caprii</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Blend especial de carne, queso brie, cebolla caramelizada, pan brioche.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$24</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Pollo al Curry</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Supreme cocida a baja temperatura, curry suave de leche de coco, arroz jazmín, cilantro fresco.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$28</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- POSTRES -->
+    <div id="tab-postres" class="menu-tab-content hidden">
+      <h2 class="font-headline-lg text-warm-ivory mb-3" style="font-family:'Playfair Display',serif; font-size:40px; font-weight:600;">Postres</h2>
+      <div class="garnish-line-horizontal mb-12"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-0">
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Domo de Chocolatine</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Mousse de chocolate oscuro 70%, corazón de frambuesas, tierra de cacao amargo.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$16</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Tiramisú</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Clásico italiano, bizcocho con café fuerte, crema de mascarpone y espejo de cacao amargo.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$14</span>
+          </div>
+        </div>
+
+        <div class="py-6 border-b border-gold-leaf/15">
+          <div class="flex justify-between items-start gap-4">
+            <div>
+              <h3 class="font-title-lg text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;">Volcán de Dulce de Leche</h3>
+              <p class="text-on-surface-variant" style="font-size:14px; line-height:22px;">Centro líquido de dulce de leche artesanal, ganache de almendras.</p>
+            </div>
+            <span class="text-primary font-bold whitespace-nowrap" style="font-size:18px;">$15</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COCTELERÍA -->
+    <div id="tab-cocteleria" class="menu-tab-content hidden">
+      <h2 class="font-headline-lg text-warm-ivory mb-3" style="font-family:'Playfair Display',serif; font-size:40px; font-weight:600;">Coctelería</h2>
+      <div class="garnish-line-horizontal mb-6"></div>
+      <p class="text-on-surface-variant mb-12" style="font-size:14px;">Cócteles contemporáneos con creaciones de autor.</p>
+      <div class="bg-surface-container-low border border-gold-leaf/15 p-8 md:p-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-0">
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Negroni Caprii</h3>
+                <p class="text-on-surface-variant" style="font-size:13px; line-height:20px;">Gin infusionado en rosas, Campari, vermouth rosso.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$14</span>
+            </div>
+          </div>
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Gin Tonic Botánico</h3>
+                <p class="text-on-surface-variant" style="font-size:13px; line-height:20px;">Gin premium, tónica artesanal, hierbas y flores.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$12</span>
+            </div>
+          </div>
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Old Fashioned</h3>
+                <p class="text-on-surface-variant" style="font-size:13px; line-height:20px;">Bourbon, azúcar negro, bitter de naranja. Nuestra firma traslúcida.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$15</span>
+            </div>
+          </div>
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Margarita Spicy</h3>
+                <p class="text-on-surface-variant" style="font-size:13px; line-height:20px;">Mezcal reposado. Con lima, toque de jalapeño.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$14</span>
+            </div>
+          </div>
+
+          <div class="py-5">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Moscow Mule</h3>
+                <p class="text-on-surface-variant" style="font-size:13px; line-height:20px;">Vodka, ginger beer artesanal, lima fresca.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$13</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- VINOS -->
+    <div id="tab-vinos" class="menu-tab-content hidden">
+      <h2 class="font-headline-lg text-warm-ivory mb-3" style="font-family:'Playfair Display',serif; font-size:40px; font-weight:600;">Vinos por Copa</h2>
+      <div class="garnish-line-horizontal mb-6"></div>
+      <p class="text-on-surface-variant mb-12" style="font-size:14px;">Selección rotativa de bodegas nacionales.</p>
+      <div class="bg-surface-container border border-gold-leaf/15 p-8 md:p-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-0">
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Malbec Reserva</h3>
+                <p class="text-on-surface-variant" style="font-size:13px;">Luján de Cuyo.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$12</span>
+            </div>
+          </div>
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Cabernet Sauvignon</h3>
+                <p class="text-on-surface-variant" style="font-size:13px;">Maipú, Mendoza.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$14</span>
+            </div>
+          </div>
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Chardonnay</h3>
+                <p class="text-on-surface-variant" style="font-size:13px;">Patagonia, Río Negro.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$11</span>
+            </div>
+          </div>
+
+          <div class="py-5 border-b border-gold-leaf/10">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Pinot Noir</h3>
+                <p class="text-on-surface-variant" style="font-size:13px;">Valle de Uco, Mendoza.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$13</span>
+            </div>
+          </div>
+
+          <div class="py-5">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <h3 class="text-warm-ivory mb-1" style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:500;">Rosé de Malbec</h3>
+                <p class="text-on-surface-variant" style="font-size:13px;">Mendoza.</p>
+              </div>
+              <span class="text-primary font-bold whitespace-nowrap" style="font-size:17px;">$11</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-gold-leaf/20 text-center">
+          <p class="text-on-surface-variant text-sm mb-4">¿Preferís una botella? Consultá nuestra carta de vinos completa con el mozo.</p>
+          <a href="#reservas" onclick="closeMenuModal()" class="inline-block px-8 py-3 border border-gold-leaf text-warm-ivory font-label-caps text-label-caps uppercase hover:bg-gold-leaf/10 transition-colors duration-300">Ver carta de vinos completa</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Reserva -->
+    <div class="mt-20 text-center border-t border-gold-leaf/10 pt-16">
+      <p class="text-on-surface-variant mb-6 font-body-md text-body-md">¿Ya elegiste? Reservá tu mesa.</p>
+      <a href="#reservas" onclick="closeMenuModal()" class="inline-block px-10 py-4 bg-primary-container text-deep-onyx font-label-caps text-label-caps uppercase glow-primary hover:bg-primary transition-colors duration-300">Reservar mesa</a>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end modal -->
+
+<style>
+  .menu-tab-btn { color: #99907c; border-bottom: 2px solid transparent; }
+  .menu-tab-btn:hover { color: #F9F6F0; }
+  .active-tab { color: #f2ca50 !important; border-bottom: 2px solid #f2ca50 !important; }
+  .menu-tab-content { animation: fadeInTab 0.35s ease; }
+  @keyframes fadeInTab { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  #menu-modal::-webkit-scrollbar { width: 6px; }
+  #menu-modal::-webkit-scrollbar-track { background: #0A0A0A; }
+  #menu-modal::-webkit-scrollbar-thumb { background: #4d4635; }
+</style>
+
+<script>
+  function openMenuModal() {
+    const modal = document.getElementById('menu-modal');
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { modal.style.opacity = '1'; }, 10);
+    showTab('entradas');
+  }
+  function closeMenuModal() {
+    const modal = document.getElementById('menu-modal');
+    modal.style.opacity = '0';
+    document.body.style.overflow = '';
+    setTimeout(() => { modal.style.display = 'none'; }, 400);
+  }
+  function showTab(tab) {
+    document.querySelectorAll('.menu-tab-content').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.menu-tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelector('[data-tab="' + tab + '"]').classList.add('active-tab');
+    document.getElementById('menu-modal').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeMenuModal();
+  });
+
+  // Intersection Observer for scroll animations
+  document.addEventListener("DOMContentLoaded", () => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          observer.unobserve(entry.target); // Stop observing once animated
+        }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+    document.querySelectorAll('section, footer').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Formulario de Reserva - Supabase
+    const reservaFormElement = document.getElementById('reservaForm');
+    const fechaInput = document.getElementById('fecha');
+
+    if (reservaFormElement && fechaInput) {
+      // Establecer fecha mínima como hoy
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dd = String(hoy.getDate()).padStart(2, '0');
+      fechaInput.min = `${yyyy}-${mm}-${dd}`;
+
+      // Configuración de Supabase
+      const SUPABASE_URL = 'https://heysvmwstregxwwaohgq.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_xs_A-dyBnZjTa1BZy9_8nA_3AoQWrl6';
+      const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const mensajeDiv = document.createElement('div');
+      mensajeDiv.className = 'mt-4 text-center font-body-md hidden';
+      reservaFormElement.appendChild(mensajeDiv);
+      
+      const submitBtn = reservaFormElement.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn.innerText;
+
+      reservaFormElement.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if(SUPABASE_URL === 'TU_URL_DE_SUPABASE') {
+            alert('Falta configurar las credenciales de Supabase en el archivo code.html.');
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'PROCESANDO...';
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        mensajeDiv.classList.add('hidden');
+
+        const nombre = document.getElementById('nombre').value;
+        const telefono = document.getElementById('telefono').value;
+        const fecha = document.getElementById('fecha').value;
+        const hora = document.getElementById('hora').value;
+        const personas = document.getElementById('personas').value;
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('reservas')
+                .insert([
+                    { nombre, telefono, fecha, hora, personas, estado_reserva: 'pendiente' }
+                ]);
+
+            if (error) throw error;
+
+            mensajeDiv.textContent = '¡Reserva enviada! En breve te confirmaremos la mesa.';
+            mensajeDiv.className = 'mt-4 text-center font-body-md text-primary glow-primary';
+            reservaFormElement.reset();
+
+        } catch (error) {
+            console.error("Error:", error);
+            mensajeDiv.textContent = 'Ocurrió un error al enviar tu reserva. Intenta nuevamente.';
+            mensajeDiv.className = 'mt-4 text-center font-body-md text-error';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerText = originalBtnText;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            mensajeDiv.classList.remove('hidden');
+        }
+      });
+    }
+  });
+</script>
+
+<!-- CART FLOATING BUTTON -->
+<div id="cart-float" class="fixed bottom-6 right-6 z-50 hidden cursor-pointer fade-in" onclick="openCartModal()" style="animation: fadeInTab 0.3s ease;">
+  <div class="relative bg-primary text-deep-onyx p-4 rounded-full shadow-[0_0_20px_rgba(242,202,80,0.5)] hover:scale-105 transition-transform">
+    <span class="material-symbols-outlined text-3xl">shopping_cart</span>
+    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-600 text-white font-bold text-xs w-6 h-6 flex items-center justify-center rounded-full border-2 border-deep-onyx">0</span>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div id="cart-modal" class="fixed inset-0 z-[100] hidden">
+  <div class="absolute inset-0 bg-deep-onyx/90 backdrop-blur-sm" onclick="closeCartModal()"></div>
+  <div class="absolute top-0 right-0 w-full md:w-[450px] h-full bg-surface-container border-l border-gold-leaf/20 shadow-2xl overflow-y-auto flex flex-col" style="animation: slideInRight 0.3s ease;">
+    <!-- HEADER -->
+    <div class="flex justify-between items-center p-6 border-b border-gold-leaf/20">
+      <h2 class="font-headline-md text-warm-ivory text-2xl" style="font-family:'Playfair Display',serif;">Mi Pedido</h2>
+      <button onclick="closeCartModal()" class="text-on-surface-variant hover:text-warm-ivory"><span class="material-symbols-outlined text-3xl">close</span></button>
+    </div>
+    
+    <!-- ITEMS LIST -->
+    <div id="cart-items" class="flex-1 p-6 space-y-4 overflow-y-auto">
+      <!-- Injected via JS -->
+    </div>
+    
+    <!-- FOOTER (Total & Form) -->
+    <div class="p-6 border-t border-gold-leaf/20 bg-surface-container-high">
+      <div class="flex justify-between items-center mb-6">
+        <span class="font-title-lg text-on-surface-variant">Total</span>
+        <span id="cart-total" class="font-headline-md text-primary font-bold text-2xl">$0</span>
+      </div>
+      
+      <form id="orderForm" class="space-y-4">
+        <input required id="mesaInput" type="number" min="1" placeholder="Número de Mesa (Ej: 14)" class="w-full bg-deep-onyx border border-gold-leaf/30 text-warm-ivory p-3 rounded focus:border-primary focus:outline-none placeholder-on-surface-variant/50">
+        <select required id="pisoInput" class="w-full bg-deep-onyx border border-gold-leaf/30 text-warm-ivory p-3 rounded focus:border-primary focus:outline-none">
+          <option value="" disabled selected>Ubicación...</option>
+          <option value="Planta Baja">Planta Baja</option>
+          <option value="Piso Superior">Piso Superior</option>
+          <option value="Barra">Barra</option>
+          <option value="Terraza">Terraza</option>
+        </select>
+        <button type="submit" class="w-full py-4 bg-primary text-deep-onyx font-bold uppercase tracking-widest mt-4 hover:bg-gold-leaf transition-colors glow-primary">Confirmar Pedido</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+
+<script>
+  // Shopping Cart Logic
+
+  // Configuración de Supabase (mismas credenciales que el formulario de reservas)
+  const SUPABASE_URL = 'https://heysvmwstregxwwaohgq.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_xs_A-dyBnZjTa1BZy9_8nA_3AoQWrl6';
+
+  let cart = {};
+  
+  function initCart() {
+    // 1. Inject "Añadir" buttons to all menu items inside the modal
+    document.querySelectorAll('.menu-tab-content .flex.justify-between.items-start.gap-4').forEach(item => {
+      const nameEl = item.querySelector('h3');
+      const priceEl = item.querySelector('.text-primary.font-bold');
+      if (nameEl && priceEl) {
+        const name = nameEl.innerText;
+        // Parse price (remove $ and k)
+        let priceText = priceEl.innerText.replace('$', '').toLowerCase();
+        let multiplier = 1;
+        if(priceText.includes('k')) {
+          multiplier = 1000;
+          priceText = priceText.replace('k', '');
+        }
+        const price = parseFloat(priceText) * multiplier;
+        
+        const btn = document.createElement('button');
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px; margin-right: 4px;">add</span> Añadir';
+        btn.className = 'mt-2 text-xs uppercase font-bold text-deep-onyx bg-primary/90 px-3 py-1.5 rounded flex items-center hover:bg-primary transition-colors cursor-pointer';
+        btn.onclick = (e) => addToCart(name, price, e.currentTarget);
+        
+        const rightCol = document.createElement('div');
+        rightCol.className = 'flex flex-col items-end';
+        
+        priceEl.parentNode.replaceChild(rightCol, priceEl);
+        rightCol.appendChild(priceEl);
+        rightCol.appendChild(btn);
+      }
+    });
+
+    // 2. Pre-fill table from URL if available (?mesa=14&piso=terraza)
+    const urlParams = new URLSearchParams(window.location.search);
+    const mesa = urlParams.get('mesa');
+    const piso = urlParams.get('piso');
+    if (mesa) document.getElementById('mesaInput').value = mesa;
+    if (piso) {
+      const pisoSelect = document.getElementById('pisoInput');
+      for(let i=0; i<pisoSelect.options.length; i++){
+        if(pisoSelect.options[i].value.toLowerCase().replace(' ', '-') === piso.toLowerCase()) {
+          pisoSelect.selectedIndex = i;
+          break;
+        }
+      }
+    }
+  }
+
+  function addToCart(name, price, btnElement = null) {
+    if(cart[name]) {
+      cart[name].qty++;
+    } else {
+      cart[name] = { price, qty: 1 };
+    }
+    updateCartUI();
+    
+    // Animate cart button
+    const cartBtn = document.getElementById('cart-float');
+    cartBtn.style.transform = 'scale(1.2)';
+    setTimeout(() => cartBtn.style.transform = 'scale(1)', 200);
+
+    // Provide visual feedback on the item button if passed
+    if (btnElement) {
+      const originalHTML = btnElement.innerHTML;
+      
+      btnElement.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px; margin-right: 4px;">check</span> ¡Agregado!';
+      btnElement.style.backgroundColor = '#4CAF50'; // Green success color
+      btnElement.style.color = '#fff';
+      
+      setTimeout(() => {
+        btnElement.innerHTML = originalHTML;
+        btnElement.style.backgroundColor = '';
+        btnElement.style.color = '';
+      }, 1000);
+    }
+  }
+
+  function removeFromCart(name) {
+    if(cart[name]) {
+      cart[name].qty--;
+      if(cart[name].qty <= 0) delete cart[name];
+      updateCartUI();
+    }
+  }
+
+  function updateCartUI() {
+    const cartEl = document.getElementById('cart-float');
+    const countEl = document.getElementById('cart-count');
+    const itemsEl = document.getElementById('cart-items');
+    const totalEl = document.getElementById('cart-total');
+    
+    let totalItems = 0;
+    let totalPrice = 0;
+    itemsEl.innerHTML = '';
+    
+    for (const [name, item] of Object.entries(cart)) {
+      totalItems += item.qty;
+      totalPrice += item.price * item.qty;
+      
+      const itemRow = document.createElement('div');
+      itemRow.className = 'flex justify-between items-center border-b border-gold-leaf/10 pb-3';
+      itemRow.innerHTML = `
+        <div class="flex-1 pr-4">
+          <h4 class="text-warm-ivory text-sm font-bold mb-1">${name}</h4>
+          <span class="text-primary text-sm">$${item.price} c/u</span>
+        </div>
+        <div class="flex items-center gap-3 bg-deep-onyx border border-gold-leaf/20 rounded px-2 py-1">
+          <button class="text-on-surface-variant hover:text-white" onclick="removeFromCart('${name}')"><span class="material-symbols-outlined" style="font-size: 16px;">remove</span></button>
+          <span class="text-warm-ivory font-bold w-4 text-center">${item.qty}</span>
+          <button class="text-on-surface-variant hover:text-white" onclick="addToCart('${name}', ${item.price})"><span class="material-symbols-outlined" style="font-size: 16px;">add</span></button>
+        </div>
+      `;
+      itemsEl.appendChild(itemRow);
+    }
+    
+    if (totalItems > 0) {
+      cartEl.classList.remove('hidden');
+      countEl.innerText = totalItems;
+    } else {
+      cartEl.classList.add('hidden');
+      itemsEl.innerHTML = '<p class="text-on-surface-variant text-center mt-10">Tu pedido está vacío.</p>';
+      closeCartModal();
+    }
+    
+    totalEl.innerText = '$' + totalPrice;
+  }
+
+  function openCartModal() {
+    document.getElementById('cart-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeCartModal() {
+    document.getElementById('cart-modal').classList.add('hidden');
+    // only clear overflow hidden if menu is not also open
+    if (document.getElementById('menu-modal').style.opacity !== '1') {
+      document.body.style.overflow = '';
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initCart();
+
+    const orderForm = document.getElementById('orderForm');
+    const orderSubmitBtn = orderForm.querySelector('button[type="submit"]');
+    const orderBtnOriginalText = orderSubmitBtn ? orderSubmitBtn.innerText : '';
+
+    orderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const mesa = document.getElementById('mesaInput').value;
+      const piso = document.getElementById('pisoInput').value;
+
+      // Armamos el listado de items en el formato que espera la Edge Function
+      const items = Object.entries(cart).map(([nombre, item]) => ({
+        nombre,
+        precio: item.price,
+        cantidad: item.qty
+      }));
+
+      if (items.length === 0) return;
+
+      if (orderSubmitBtn) {
+        orderSubmitBtn.disabled = true;
+        orderSubmitBtn.innerText = 'PROCESANDO PAGO...';
+      }
+
+      try {
+        // Le pedimos a la Edge Function que cree el pedido y la preferencia de pago
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/crear-preferencia`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'apikey': SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({ mesa, piso, items })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'No se pudo generar el link de pago.');
+
+        // Aviso opcional por WhatsApp al local (gratis, no reemplaza el pago)
+        let pedidoTxt = `Hola Caprii, nuevo pedido con pago iniciado.\n\n`;
+        pedidoTxt += `📍 *Mesa:* ${mesa} (${piso})\n\n`;
+        pedidoTxt += `*🛒 Detalle del pedido:*\n`;
+        items.forEach(it => pedidoTxt += `▪️ ${it.cantidad}x ${it.nombre}\n`);
+        const total = items.reduce((acc, it) => acc + it.precio * it.cantidad, 0);
+        pedidoTxt += `\n💰 *Total:* $${total}\n\nEsperando confirmación de pago.`;
+        const numeroLocal = "5493886678962";
+        window.open(`https://api.whatsapp.com/send?phone=${numeroLocal}&text=${encodeURIComponent(pedidoTxt)}`, '_blank');
+
+        // Limpiamos el carrito y mandamos al cliente a pagar con Mercado Pago
+        cart = {};
+        updateCartUI();
+        closeCartModal();
+        closeMenuModal();
+
+        window.location.href = data.init_point;
+
+      } catch (err) {
+        console.error('Error al iniciar el pago:', err);
+        alert('Ocurrió un error al generar el pago. Intentá nuevamente.');
+      } finally {
+        if (orderSubmitBtn) {
+          orderSubmitBtn.disabled = false;
+          orderSubmitBtn.innerText = orderBtnOriginalText;
+        }
+      }
+    });
+
+
+  });
+</script>
+
+</body></html>
